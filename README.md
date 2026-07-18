@@ -1,105 +1,131 @@
 # WalletGuardian
 
-An AI-native MCP (Model Context Protocol) server that automates expense report review for small and mid-sized businesses — categorizing expenses, checking them against company policy, and flagging missing receipts, all through tools an LLM can call directly.
+> Our AI agent instantly reviews expense reports by checking every claim against company policies, automatically categorizing expenses, flagging issues like mi…
 
-Built with [NitroStack](https://nitrostack.ai), a TypeScript framework for building production-ready MCP servers.
+![Model Context Protocol](https://img.shields.io/badge/Model%20Context%20Protocol-MCP-blue) ![Built with Nitrostack](https://img.shields.io/badge/Built%20with-Nitrostack-0A66FF) ![Status](https://img.shields.io/badge/status-live-brightgreen)
 
-## Problem
+**WalletGuardian** is an [MCP (Model Context Protocol)](https://nitrostack.ai) server that extends AI assistants — like Claude, Cursor, and any MCP-compatible client — with new, real-world capabilities. It is built and deployed on [Nitrostack](https://nitrostack.ai), the fastest way to build, deploy, and share MCP apps.
 
-Manually reviewing expense reports is slow and repetitive: someone has to check the category, compare it against policy limits, and confirm a receipt is attached — for every single line item. WalletGuardian turns that review process into a set of MCP tools an AI assistant can call, so expense checks happen instantly instead of sitting in someone's inbox.
+## Table of Contents
 
-## What It Does
+- [Overview](#overview)
+- [What is MCP?](#what-is-mcp)
+- [Features](#features)
+- [Live Demo](#live-demo)
+- [Getting Started](#getting-started)
+- [Connect to an MCP Client](#connect-to-an-mcp-client)
+- [Deploy Your Own MCP App](#deploy-your-own-mcp-app)
+- [Explore More MCP Apps](#explore-more-mcp-apps)
+- [FAQ](#faq)
+- [Keywords](#keywords)
+- [License](#license)
 
-WalletGuardian exposes three MCP tools to any compatible AI client:
+## Overview
 
-| Tool | What it does |
-|---|---|
-| `categorize_expense` | Automatically classifies an expense (Travel & Transport, Meals & Entertainment, IT & Software, or Miscellaneous) based on the merchant name and description. |
-| `evaluate_policy` | Checks a categorized expense against company policy limits (e.g., meals capped at $100, travel over $1,500 needs pre-approval) and flags violations. |
-| `verify_receipts` | Confirms whether a receipt is attached for any expense over $25, and explains what's missing if not. |
+Our AI agent instantly reviews expense reports by checking every claim against company policies, automatically categorizing expenses, flagging issues like missing receipts or over-limit claims, and clearly explaining why something was flagged. Built for small and mid-sized businesses that still rely on spreadsheets and emails, it reduces manual effort and speeds up approvals. What makes it unique is that it's an MCP server, allowing the same review engine to integrate seamlessly with existing AI assistants, so finance teams can review reports directly through the tools they already use instead of switching to another platform.
 
-Together, these let an AI assistant walk through a full expense claim — categorize it, check it against policy, confirm documentation — and return a clear pass/fail with an explanation.
+## What is MCP?
 
-## Tech Stack
+The **Model Context Protocol (MCP)** is an open standard that lets AI assistants securely connect to external tools, data sources, and services. Instead of being limited to what it was trained on, an AI model can call **MCP servers** to fetch live data, run actions, and integrate with real systems.
 
-- **[NitroStack](https://nitrostack.ai)** — TypeScript MCP framework (decorators, DI, modules)
-- **TypeScript** — full type safety from schema to runtime
-- **Zod** — input validation for every tool
-- **Node.js 20.18.1+**
+This project is one such MCP server. Learn more about building and shipping MCP apps at [nitrostack.ai](https://nitrostack.ai).
 
-## Project Structure
+## Features
 
-```
-walletguardian/
-├── src/
-│   ├── index.ts                          # Application entry point
-│   ├── app.module.ts                     # Root module configuration
-│   └── modules/
-│       └── walletguardian/
-│           ├── walletguardian.module.ts  # Feature module
-│           └── walletguardian.tools.ts   # The three MCP tools
-├── tsconfig.json
-└── package.json
-```
+- 🔌 **MCP-native** — works with any MCP-compatible client (Claude, Cursor, and more)
+- 🛠️ **Tools, resources & prompts** — exposes structured capabilities to AI agents
+- ⚡ **Deployed on Nitrostack** — reliable, hosted, and instantly shareable
+- 🔐 **Secure by design** — secrets stay in environment variables, never in code
+- 🧩 **Composable** — combine with other MCP apps to build powerful AI workflows
+
+## Live Demo
+
+🚀 **Live MCP endpoint:** https://walletguard-laminate-aurors-amrita-university-amritapuri-campus.app.nitrocloud.ai
+
+Point your MCP client at the endpoint above to try it instantly. Prefer a hosted setup? Deploy your own in minutes on [Nitrostack](https://nitrostack.ai).
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 20.18.1 or higher
-- npm 9+
+- Node.js 18+ (or your project runtime)
+- An MCP-compatible client (Claude Desktop, Cursor, etc.)
 
 ### Installation
 
 ```bash
+git clone https://github.com/your-username/your-mcp-project.git
+cd walletguardian
 npm install
 ```
 
-### Run the server
+### Configuration
+
+Copy the example environment file and add your own values:
 
 ```bash
-npm run dev
+cp .env.example .env
 ```
 
-This starts the MCP server (STDIO transport) and the widget dev server. You'll see a confirmation banner in the terminal once it's ready.
+### Run
 
-### Testing the tools
+```bash
+npm run start
+```
 
-Open [NitroStudio](https://nitrostack.ai/studio) and point it at your project folder to inspect and call each tool interactively, or connect any MCP-compatible AI client (Claude Desktop, etc.) to the running server.
+## Connect to an MCP Client
 
-## Example
+Add this server to your MCP client configuration. A typical entry looks like:
 
-**Input to `categorize_expense`:**
 ```json
-{ "merchant": "Delta Airlines", "description": "Flight to NYC", "amount": 450 }
+{
+  "mcpServers": {
+    "walletguardian": {
+      "url": "https://walletguard-laminate-aurors-amrita-university-amritapuri-campus.app.nitrocloud.ai"
+    }
+  }
+}
 ```
 
-**Output:**
-```json
-{ "status": "success", "category": "Travel & Transport", "merchant": "Delta Airlines", "amount": 450 }
-```
+Restart your client and the tools from this MCP server will be available to your AI assistant.
 
-**That result fed into `evaluate_policy`:**
-```json
-{ "category": "Travel & Transport", "amount": 450 }
-```
+## Deploy Your Own MCP App
 
-**Output:**
-```json
-{ "policy_check": "PASSED", "flagged": false, "explanation": "Expense falls within standard company policy limits." }
-```
+Want to build and ship an MCP server like this one? **[Nitrostack](https://nitrostack.ai)** lets you create, deploy, and host MCP apps in minutes — no infrastructure to manage.
 
-## Roadmap / Future Improvements
+👉 **Start building:** [https://nitrostack.ai](https://nitrostack.ai)
 
-- Persist expense history and flagged items to a database
-- Add a `resources` module to expose company policy documents to the AI directly
-- Support multi-currency expenses
-- Add an approval workflow tool for managers
+## Explore More MCP Apps
 
-## Deployment
+- 🌙 Discover and share MCP projects with the community on [r/mcptothemoon](https://www.reddit.com/r/mcptothemoon/)
+- 🧰 Browse a growing catalog of MCP apps on [Nitrostack](https://nitrostack.ai/apps)
 
-Built and deployable via NitroStack CLI and NitroCloud — see [NitroStack docs](https://docs.nitrostack.ai) for deployment options (GitHub-connected auto-deploy or direct code package upload).
+## FAQ
+
+### What is an MCP server?
+
+An MCP server implements the Model Context Protocol to expose tools, resources, and prompts that AI assistants can call. It lets an AI model take real actions and access live data.
+
+### What does WalletGuardian do?
+
+Our AI agent instantly reviews expense reports by checking every claim against company policies, automatically categorizing expenses, flagging issues like mi…
+
+### Which AI clients does this work with?
+
+Any MCP-compatible client, including Claude Desktop and Cursor. New clients are adding MCP support regularly.
+
+### How do I deploy my own MCP app?
+
+Use [Nitrostack](https://nitrostack.ai) to build, deploy, and host MCP apps without managing infrastructure.
+
+## Keywords
+
+`Enterprise AI & Workplace Automation` · `WalletGuardian` · `MCP` · `Model Context Protocol` · `MCP server` · `MCP app` · `AI tools` · `AI agents` · `LLM tools` · `Claude MCP` · `Nitrostack` · `deploy MCP server` · `build MCP app`
 
 ## License
 
-MIT
+MIT © 2026
+
+---
+
+Built with ❤️ using the Model Context Protocol on [Nitrostack](https://nitrostack.ai). Share your MCP app on [r/mcptothemoon](https://www.reddit.com/r/mcptothemoon/).
